@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5W1H ランダムゲーム</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* 上部：結果表示エリア */
+        .result-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(31, 12, 70, 5);
+        }
+
+        .result-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1.8;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c3e50;
+            border-bottom: 2px dashed #3f647d;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .generate-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(74, 144, 226, 0.3);
+        }
+
+        .generate-btn:hover {
+            background-color: #357abd;
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 下部：入力・編集エリア */
+        .input-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .input-section h2 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #555;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .input-group textarea {
+            height: 120px;
+            padding: 10px;
+            border: 1px solid #ccd1d9;
+            border-radius: 6px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(74, 144, 226, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="result-section">
+        <div class="result-display" id="resultDisplay">
+            「更新ボタン」を押して文章を作ろう！
+        </div>
+        <button class="generate-btn" id="generateBtn">組み合わせ更新</button>
+    </div>
+
+    <div class="input-section">
+        <h2>5W1H 候補データ（編集可能、改行区切り）</h2>
+        <div class="grid-container">
+            <div class="input-group">
+                <label for="when">When（いつ）</label>
+                <textarea id="when">一時間前
+昨日
+小学生の時
+休み時間の終了直前に</textarea>
+            </div>
+            <div class="input-group">
+                <label for="where">Where（どこで）</label>
+                <textarea id="where">
+Stadshartで
+アムステルダム日本人学校で
+ストックホルムの駅で
+尾道の商店街で</textarea>
+            </div>
+            <div class="input-group">
+                <label for="who">Who（だれが）</label>
+                <textarea id="who">
+はるかちゃん
+すいちゃん
+先生
+はるかちゃんのお父さん
+すいちゃんのお母さん
+</textarea>
+            </div>
+            <div class="input-group">
+                <label for="what">What（何を）</label>
+                <textarea id="what">
+宿題
+バナナの皮
+超巨大なパフェ
+お父さんの車
+お弁当
+自分の自転車</textarea>
+            </div>
+            <div class="input-group">
+                <label for="why">Why（なぜ）</label>
+                <textarea id="why">
+お腹がすいたので
+地球を救うために
+ついカッとなって
+特に意味もなく
+褒められたくて</textarea>
+            </div>
+            <div class="input-group">
+                <label for="how">How（どのように）</label>
+                <textarea id="how">
+全力で投げ飛ばした。
+すみずみまで観察した。
+大声で歌いながら持ち上げた。
+舐めた。</textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 各要素のDOMを取得
+    const ids = ['when', 'where', 'who', 'what', 'why', 'how'];
+    const textareas = {};
+    ids.forEach(id => {
+        textareas[id] = document.getElementById(id);
+    });
+    
+    const resultDisplay = document.getElementById('resultDisplay');
+    const generateBtn = document.getElementById('generateBtn');
+
+    // テキストエリアの文字列を行ごとに配列化する関数（空行は除外）
+    function getLines(textarea) {
+        return textarea.value
+            .split('\n')
+            .map(line => line.trim())
+            .filter(line => line !== '');
+    }
+
+    // 配列からランダムに1つ選ぶ関数
+    function getRandomElement(arr) {
+        if (arr.length === 0) return '（未入力）';
+        const randomIndex = Math.floor(Math.random() * arr.length);
+        return arr[randomIndex];
+    }
+
+    // 5W1Hを組み合わせて表示するメインロジック
+    function generateSentence() {
+        const parts = {};
+        ids.forEach(id => {
+            const lines = getLines(textareas[id]);
+            parts[id] = getRandomElement(lines);
+        });
+
+        // 日本語として自然に繋がりやすい順序で結合
+        // 例：「いつ」「どこで」「だれが」「なぜ」「何を」「どのように」
+        const sentence = `${parts.when}、${parts.where}、${parts.who}が、${parts.why}、${parts.what}を、${parts.how}`;
+        
+        resultDisplay.textContent = sentence;
+    }
+
+    // イベントリスナーの設定
+    generateBtn.addEventListener('click', generateSentence);
+</script>
+
+</body>
+</html>
